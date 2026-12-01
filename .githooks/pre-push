@@ -1,0 +1,24 @@
+#!/bin/sh
+# Block the push if any PDDL file contains non-ASCII characters.
+
+echo "🔍 pre-push: checking PDDL files for non-ASCII characters..."
+
+files=$(git ls-files 'src/*.pddl')
+if [ -z "$files" ]; then
+  echo "🧐 No PDDL files found in src/. Skipping check."
+  exit 0
+fi
+
+# Bytes 0x80-0xFF = any non-ASCII character (portable: Linux, macOS, Git Bash)
+matches=$(LC_ALL=C grep -n "$(printf '[\200-\377]')" $files)
+
+if [ -n "$matches" ]; then
+  echo "$matches" | sed 's/^/   ❌ /'
+  echo ""
+  echo "🚫 Push blocked: non-ASCII characters found in the lines above."
+  echo "💡 Remove accents and special characters (á, é, ñ, ¿, ¡...), including comments."
+  exit 1
+fi
+
+echo "✅ All PDDL files are plain ASCII. Pushing... 🚀"
+exit 0
