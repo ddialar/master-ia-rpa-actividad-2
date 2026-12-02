@@ -275,3 +275,52 @@ El código debe ser, al menos en parte, de autoría propia. Si se reutilizan ele
 - Muise, C., Pommerening, F., Seipp, J. y Katz, M. (2022). PLANUTILS: Bringing planning to the masses. _ICAPS 2022 System Demonstrations_.
 - Richter, S. y Westphal, M. (2010). The LAMA planner: Guiding cost-based anytime planning with landmarks. _Journal of Artificial Intelligence Research, 39_, 127-177. https://arxiv.org/abs/1401.3839
 - Richter, S., Westphal, M. y Helmert, M. (2011). LAMA 2008 and 2011. En _The 2011 International Planning Competition: Description of Participating Planners_ (pp. 50-54).
+
+---
+
+## 🔥 Resolución
+
+### Parte 1 - Instalación, prueba del entorno de desarrollo y conceptos básicos
+
+#### Apartado 2 - Planificador de encadenamiento hacia delante
+
+Las acciones instanciadas en un primer paso por un planificador que opera mediante encadenamiento hacia delante, partiendo desde el estado inicial del problema, son las siguientes:
+
+```pddl
+navigate-bat(rover0, waypoint1, waypoint2, bat0, b4, b2, b1)
+navigate-bat(rover0, waypoint1, waypoint3, bat0, b4, b2, b1)
+sample_rock(rover0, rover0store, waypoint1)
+calibrate(rover0, camera0, objective1, waypoint1)
+```
+
+#### Apartado 3 - Planificador de encadenamiento hacia atrás
+
+Para un planificador que opere mediante encadenamiento hacia atrás, las acciones consideradas en un primer paso a partir del objetivo (goal) y sus valores de los parámetros, serían las siguientes:
+
+```pddl
+communicate_soil_data(rover0, general, waypoint2, waypoint0, waypoint2)
+communicate_soil_data(rover0, general, waypoint2, waypoint1, waypoint2)
+communicate_soil_data(rover0, general, waypoint2, waypoint3, waypoint2)
+
+
+communicate_rock_data(rover0, general, waypoint3, waypoint0, waypoint2)
+communicate_rock_data(rover0, general, waypoint3, waypoint1, waypoint2)
+communicate_rock_data(rover0, general, waypoint3, waypoint3, waypoint2)
+
+
+communicate_image_data(rover0, general, objective1, high_res, waypoint0, waypoint2)
+communicate_image_data(rover0, general, objective1, high_res, waypoint1, waypoint2)
+communicate_image_data(rover0, general, objective1, high_res, waypoint3, waypoint2)
+```
+
+#### Apartado 4 - Ejecución del planificador
+
+| Elemento             | BFWS                                                                                                                       | LAMA-firts                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Planificador         | Dual-BFWS con analizador FF (dual-bfws-ffparser), con servicio remoto solver.planning.domains (Lipovetzky y Geffner, 2017) | LAMA-first sobre Fast Downward (lama-first), con servicio remoto solver.planning.domains (Richter y Westphal, 2010)       |
+| Configuración        | Configuración por defecto del servicio.                                                                                    | Configuración por defecto del servicio.                                                                                   |
+| Búsquedas ejecutadas | Solo 1-BFWS (anchura 1), que encuentra el plan en la primera fase. No se ejecuta la BFWS completa de respaldo.             | Una única búsqueda greedy best-first perezosa con colas alternas y operadores preferidos. Termina en la primera solución. |
+| Coste del plan       | 12 (12 acciones, coste unitario)                                                                                           | 12 (12 acciones, coste unitario)                                                                                          |
+| Nodos generados      | 166                                                                                                                        | 230                                                                                                                       |
+| Nodos expandidos     | 113                                                                                                                        | 44 (83 evaluados y 38 dead ends)                                                                                          |
+| Tiempo de búsqueda   | 0,00047 s                                                                                                                  | 0,0038 s                                                                                                                  |
