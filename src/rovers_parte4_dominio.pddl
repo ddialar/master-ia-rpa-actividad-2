@@ -204,14 +204,43 @@
     )
   )
 
+  ;; ---------------------------------------------------------------------------
+  ;;  tow_lander
+  ;;  Dos rovers diferentes remolcan conjuntamente un lander desde un waypoint
+  ;;  de origen a un waypoint de destino adyacente. Los tres vehiculos empiezan
+  ;;  y terminan en el mismo punto y cada rover consume un nivel de su bateria.
+  ;;  
+  ;;  @param ?r0           - rover   Primer rover que remolca
+  ;;  @param ?r1           - rover   Segundo rover que remolca (distinto de ?r0)
+  ;;  @param ?l            - lander  Lander remolcado
+  ;;  @param ?origin       - waypoint Posicion inicial comun de ?r0, ?r1 y ?l
+  ;;  @param ?destination  - waypoint Posicion final comun de ?r0, ?r1 y ?l
+  ;;  @param ?b0           - battery Bateria instalada en ?r0
+  ;;  @param ?b1           - battery Bateria instalada en ?r1
+  ;;  @param ?b0max        - blevel  Capacidad maxima de ?b0
+  ;;  @param ?b0cur        - blevel  Nivel actual de ?b0
+  ;;  @param ?b0next       - blevel  Nivel de ?b0 tras el remolque (inmediatamente inferior)
+  ;;  @param ?b1max        - blevel  Capacidad maxima de ?b1
+  ;;  @param ?b1cur        - blevel  Nivel actual de ?b1
+  ;;  @param ?b1next       - blevel  Nivel de ?b1 tras el remolque (inmediatamente inferior)
+  ;;  
+  ;;  @precondition (different_rovers ?r0 ?r1)                  Los rovers son distintos (hecho estatico del problema)
+  ;;  @precondition (available ?r0) (available ?r1)             Ambos rovers disponibles
+  ;;  @precondition (at ?r0 ?origin) (at ?r1 ?origin)           Ambos rovers en el origen
+  ;;  @precondition (at_lander ?l ?origin)                      El lander en el origen
+  ;;  @precondition (battery_installed ?rX ?bX ?bXmax ?bXcur)   Bateria y nivel actual de cada rover
+  ;;  @precondition (lower ?bXnext ?bXcur)                      Cada bateria puede bajar un nivel
+  ;;  @precondition (can_traverse ?rX ?origin ?destination)     Ambos rovers pueden recorrer el tramo
+  ;;  @precondition (visible ?origin ?destination)              Tramo visible, como en navigate-bat
+  ;;  @precondition (location_suitable_for_lander ?destination) El destino es apto para operar el lander
+  ;;  
+  ;;  @effect ?r0, ?r1 y ?l pasan de ?origin a ?destination
+  ;;  @effect La bateria de cada rover baja de ?bXcur a ?bXnext
+  ;;  
+  ;;  @see navigate-bat  Operador de movimiento individual en el que se basa este operador
+  ;; ---------------------------------------------------------------------------
   (:action tow_lander
-    :parameters (
-      ?r0 ?r1 - rover
-      ?l - lander
-      ?origin ?destination - waypoint
-      ?b0 ?b1 - battery
-      ?b0max ?b0cur ?b0next - blevel
-      ?b1max ?b1cur ?b1next - blevel
+    :parameters ( ?r0 ?r1 - rover ?l - lander ?origin ?destination - waypoint ?b0 ?b1 - battery ?b0max ?b0cur ?b0next - blevel ?b1max ?b1cur ?b1next - blevel
     )
     :precondition (and
       (different_rovers ?r0 ?r1)
