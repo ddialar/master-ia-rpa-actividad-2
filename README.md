@@ -65,13 +65,9 @@ git config core.hooksPath .githooks
 
 Para asegurar cada parte de la actividad solicitada, el repositorio se ha dividido en las siguientes ramas:
 
-| Rama             | Funcionalidad                                               |
-| ---------------- | ----------------------------------------------------------- |
-| `main`           | Rama raíz del proyecto                                      |
-| `part-1`         | Implementación de la Parte 1                                |
-| `part-2-and-3-1` | Implementación de la Parte 2.1 y su ejecución de la Parte 3 |
-| `part-2-and-3-2` | Implementación de la Parte 2.2 y su ejecución de la Parte 3 |
-| `part-4`         | Implementación de la Parte 4                                |
+| Rama   | Funcionalidad          |
+| ------ | ---------------------- |
+| `main` | Rama raíz del proyecto |
 
 A la hora de aportar nuevo contenido al repositorio, se seguirá Git Flow, es decir:
 
@@ -254,7 +250,7 @@ El código debe ser, al menos en parte, de autoría propia. Si se reutilizan ele
 
 ### Comprobaciones antes de entregar
 
-- [ ] Los cuatro entregables tienen el nombre exacto.
+- [ ] Los cuatro archivos de código entregables tienen el nombre exacto.
 - [ ] Todos los ficheros son PDDL 1.2 válido, sin fluents numéricos ni funciones.
 - [ ] El `grep` de §3 no devuelve nada: ni tildes ni caracteres no ASCII.
 - [ ] Cada pareja dominio/problema se resuelve con `BFWS-dual-ff-parser` y/o `lama-first`.
@@ -371,12 +367,39 @@ communicate_image_data(rover0, general, objective1, high_res, waypoint3, waypoin
 
 No. El número de movimientos es el mínimo posible para este mapa.
 
-| Elemento             | BFWS                                                                                                          | LAMA-firts                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Planificador         | Mismo que en tabla1                                                                                           | Mismo que en tabla1                                                        |
-| Configuración        | Mismo que en tabla1                                                                                           | Mismo que en tabla1                                                        |
-| Búsquedas ejecutadas | 1) 1-BFWS: falla (NOTFOUND). 2) BFWS (novel, land, h_add/ff) con 15 landmarks y 25 aristas, encuentra el plan | Una única búsqueda greedy best-first lazy. Termina en la primera solución. |
-| Coste del plan       | 24                                                                                                            | 24                                                                         |
-| Nodos generados      | 729 (1-BFWS) + 851 (BFWS) = 1.580                                                                             | 1.054                                                                      |
-| Nodos expandidos     | 602 (1-BFWS) + 158 (BFWS) = 760                                                                               | 177 (346 evaluados, 168 dead ends)                                         |
-| Tiempo de búsqueda   | 0,0027 s + 0,0050 s = 0,0077 s                                                                                | 0,0026 s                                                                   |
+| Elemento             | BFWS                                                                                                          | LAMA-firts                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Planificador         | Mismo que en tabla1                                                                                           | Mismo que en tabla1                                                                                                |
+| Configuración        | Configuración por defecto, sin opciones adicionales. Grounding: 106 acciones, 47 fluents y 6 metas            | Translator: 85 de 106 operadores necesarios, 18 variables SAS+, 42 hechos, 6 metas. 27 landmarks y 36 ordenaciones |
+| Búsquedas ejecutadas | 1) 1-BFWS: falla (NOTFOUND). 2) BFWS (novel, land, h_add/ff) con 15 landmarks y 25 aristas, encuentra el plan | Una única búsqueda greedy best-first lazy. Termina en la primera solución.                                         |
+| Coste del plan       | 24                                                                                                            | 24                                                                                                                 |
+| Nodos generados      | 729 (1-BFWS) + 851 (BFWS) = 1.580                                                                             | 1.054                                                                                                              |
+| Nodos expandidos     | 602 (1-BFWS) + 158 (BFWS) = 760                                                                               | 177 (346 evaluados, 168 dead ends)                                                                                 |
+| Tiempo de búsqueda   | 0,0027 s + 0,0050 s = 0,0077 s                                                                                | 0,0026 s                                                                                                           |
+
+#### Caso 2.2 frente al caso base: ¿Usa el plan el rover1? ¿Lo hace de la mejor forma posible? ¿Por qué ocurre?
+
+Sí, ambos planes usan el rover1 que hace cuatro de las seis fotografías, entre ellas las dos de low_res, y lo hace sin moverse de waypoint1 porque desde ese punto, se ven los dos objetivos y el objetivo de calibración.
+
+| Elemento             | BFWS                                                                                                | LAMA-firts                                                                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Planificador         | Mismo que en tabla1                                                                                 | Mismo que en tabla1                                                                                                                                    |
+| Configuración        | Configuración por defecto, sin opciones adicionales. Grounding: 152 acciones, 59 fluents y 12 metas | Translator: 152 de 152 operadores necesarios (no poda ninguno), 35 variables SAS+, 80 hechos, 12 metas. 51 landmarks (4 disyuntivos) y 60 ordenaciones |
+| Búsquedas ejecutadas | Solo 1-BFWS, que encuentra el plan en la primera fase                                               | Una búsqueda greedy best-first lazy. Termina en la 1ª solución.                                                                                        |
+| Coste del plan       | 45                                                                                                  | 40                                                                                                                                                     |
+| Nodos generados      | 772                                                                                                 | 116.117                                                                                                                                                |
+| Nodos expandidos     | 399                                                                                                 | 11.175 (29.006 evaluados y 17.830 dead ends)                                                                                                           |
+| Tiempo de búsqueda   | 0,0029 s                                                                                            | 0,183 s                                                                                                                                                |
+
+### Parte 4. Modificación del dominio
+
+| Elemento             | BFWS                                                                                                                     | LAMA-firts                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Planificador         | Mismo que en tabla1                                                                                                      | Mismo que en tabla1                                                                                                                  |
+| Configuración        | Configuración por defecto, sin opciones adicionales. Grounding: 346 acciones (82 en el caso base), 53 fluents y 3 metas. | Translator: 283 de 346 operadores necesarios, 17 variables SAS+, 46 hechos y 3 metas. 22 landmarks (1 disyuntivo) y 32 ordenaciones. |
+| Búsquedas ejecutadas | Solo 1-BFWS, que encuentra el plan en la primera fase                                                                    | Una búsqueda greedy best-first lazy. Termina en la 1ª solución.                                                                      |
+| Coste del plan       | 15                                                                                                                       | 15                                                                                                                                   |
+| Nodos generados      | 295                                                                                                                      | 146                                                                                                                                  |
+| Nodos expandidos     | 200                                                                                                                      | 23 (24 evaluados y 0 dead ends)                                                                                                      |
+| Tiempo de búsqueda   | 0,0009 s                                                                                                                 | 0,0068 s                                                                                                                             |
+| Uso de tow_lander    | Sí. rover0 + rover1, de waypoint2 a waypoint1.                                                                           | Sí. rover0 + rover1, de waypoint2 a waypoint1.                                                                                       |
