@@ -10,14 +10,6 @@
 - [ ] Documentación
 - [ ] Otro (por favor, incluye una breve descripción)
 
-## Parte afectada
-
-- [ ] `main`
-- [ ] `part-1`
-- [ ] `part-2-3-1`
-- [ ] `part-2-3-2`
-- [ ] `part-4`
-
 ## Evidencias de validación
 
 - [ ] He añadido logs de comandos.
