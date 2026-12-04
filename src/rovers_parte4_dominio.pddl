@@ -1,4 +1,4 @@
-(define (domain Rover-battery)
+(define (domain Rover-battery-part-4) ; actualizamos el nombre del dominio
   (:requirements :typing :strips)
   (:types
     rover waypoint store camera mode lander objective blevel battery
@@ -32,7 +32,8 @@
     (channel_free ?l - lander)
     (battery_installed ?r - rover ?b - battery ?bmax ?bcur - blevel)
     (lower ?l1 ?l2 - blevel)
-    (location_suitable_for_lander ?w - waypoint) ; nuevo predicador que indica que un waypoint es adecuado para colocar el lander
+    (location_suitable_for_lander ?w - waypoint) ; nuevo predicado que indica que un waypoint es adecuado para colocar el lander
+    (different_rovers ?r1 ?r2 - rover) ; nuevo predicado que indica que dos rovers son diferentes
   )
 
   (:action navigate-bat
@@ -60,6 +61,7 @@
     :precondition (and
       (at ?r ?w)
       (at_lander ?l ?w)
+      (location_suitable_for_lander ?w) ; el waypoint donde se encuentra el lander debe ser adecuado para su operativa
       (battery_installed ?r ?b ?bmax ?bcur)
     )
     :effect (and
@@ -147,6 +149,7 @@
     :precondition (and
       (at ?r ?x)
       (at_lander ?l ?y)
+      (location_suitable_for_lander ?y) ; el waypoint donde se encuentra el lander debe ser adecuado para su operativa
       (have_soil_analysis ?r ?p)
       (visible ?x ?y)
       (available ?r)
@@ -166,6 +169,7 @@
     :precondition (and
       (at ?r ?x)
       (at_lander ?l ?y)
+      (location_suitable_for_lander ?y) ; el waypoint donde se encuentra el lander debe ser adecuado para su operativa
       (have_rock_analysis ?r ?p)
       (visible ?x ?y)
       (available ?r)
@@ -185,6 +189,7 @@
     :precondition (and
       (at ?r ?x)
       (at_lander ?l ?y)
+      (location_suitable_for_lander ?y) ; el waypoint donde se encuentra el lander debe ser adecuado para su operativa
       (have_image ?r ?o ?m)
       (visible ?x ?y)
       (available ?r)
@@ -199,4 +204,48 @@
     )
   )
 
+  (:action tow_lander
+    :parameters (
+      ?r0 ?r1 - rover
+      ?l - lander
+      ?origin ?destination - waypoint
+      ?b0 ?b1 - battery
+      ?b0max ?b0cur ?b0next - blevel
+      ?b1max ?b1cur ?b1next - blevel
+    )
+    :precondition (and
+      (different_rovers ?r0 ?r1)
+      ; checklist para rover 0
+      (available ?r0)
+      (at ?r0 ?origin)
+      (battery_installed ?r0 ?b0 ?b0max ?b0cur)
+      (lower ?b0next ?b0cur)
+      (can_traverse ?r0 ?origin ?destination)
+      ; checklist para rover 1
+      (available ?r1)
+      (at ?r1 ?origin)
+      (battery_installed ?r1 ?b1 ?b1max ?b1cur)
+      (lower ?b1next ?b1cur)
+      (can_traverse ?r1 ?origin ?destination)
+      ; checklist para lander
+      (at_lander ?l ?origin)
+      (visible ?origin ?destination)
+      (location_suitable_for_lander ?destination)
+    )
+    :effect (and
+      ; resultado para rover 0
+      (not (at ?r0 ?origin))
+      (at ?r0 ?destination)
+      (not (battery_installed ?r0 ?b0 ?b0max ?b0cur))
+      (battery_installed ?r0 ?b0 ?b0max ?b0next)
+      ; resultado para rover 1
+      (not (at ?r1 ?origin))
+      (at ?r1 ?destination)
+      (not (battery_installed ?r1 ?b1 ?b1max ?b1cur))
+      (battery_installed ?r1 ?b1 ?b1max ?b1next)
+      ; resultado para lander
+      (not (at_lander ?l ?origin))
+      (at_lander ?l ?destination)
+    )
+  )
 )
