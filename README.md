@@ -324,3 +324,59 @@ communicate_image_data(rover0, general, objective1, high_res, waypoint3, waypoin
 | Nodos generados      | 166                                                                                                                        | 230                                                                                                                       |
 | Nodos expandidos     | 113                                                                                                                        | 44 (83 evaluados y 38 dead ends)                                                                                          |
 | Tiempo de búsqueda   | 0,00047 s                                                                                                                  | 0,0038 s                                                                                                                  |
+
+### Parte 2 - Instalación, prueba del entorno de desarrollo y conceptos básicos
+
+#### Caso 2.1 Nuevo waypoint (`rovers_parte2.1_problema.pddl`):
+
+```pddl
+(define (problem roverprob-parte-2-1)
+  (:domain Rover-battery)
+  (:objects
+    ...
+    waypoint0 waypoint1 waypoint2 waypoint3 waypoint4 - Waypoint ; incluimos el waypoint4
+    ...
+  )
+  (:init
+    ...
+    (visible waypoint4 waypoint0) ; enlazamos el waypoint4 con el waypoint0
+    (visible waypoint0 waypoint4) ; enlazamos el waypoint0 con el waypoint4
+    (visible waypoint4 waypoint1) ; enlazamos el waypoint4 con el waypoint1
+    (visible waypoint1 waypoint4) ; enlazamos el waypoint1 con el waypoint4
+    ...
+    (at_soil_sample waypoint4) ; el waypoint4 tiene una muestra de suelo
+    (at_rock_sample waypoint4) ; el waypoint4 tiene una muestra de roca
+    ...
+    (can_traverse rover0 waypoint4 waypoint0) ; el rover0 puede ir del waypoint4 al waypoint0
+    (can_traverse rover0 waypoint0 waypoint4) ; el rover0 puede ir del waypoint0 al waypoint4
+    (can_traverse rover0 waypoint4 waypoint1) ; el rover0 puede ir del waypoint4 al waypoint1
+    (can_traverse rover0 waypoint1 waypoint4) ; el rover0 puede ir del waypoint1 al waypoint4
+    ...
+  )
+
+  (:goal
+    (and
+      ...
+      (communicated_soil_data waypoint4) ; el waypoint4 puede comunicar datos de suelo
+      (communicated_rock_data waypoint4) ; el waypoint4 puede comunicar datos de rocas
+      (at rover0 waypoint1) ; el rover0 debe estar en el waypoint1 al final
+    )
+  )
+)
+```
+
+### Parte 3. Ejecución y evaluación del planificador
+
+#### Caso 2.1 frente al caso base: ¿hace el rover algún movimiento innecesario? ¿Por qué?
+
+No. El número de movimientos es el mínimo posible para este mapa.
+
+| Elemento             | BFWS                                                                                                          | LAMA-firts                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Planificador         | Mismo que en tabla1                                                                                           | Mismo que en tabla1                                                        |
+| Configuración        | Mismo que en tabla1                                                                                           | Mismo que en tabla1                                                        |
+| Búsquedas ejecutadas | 1) 1-BFWS: falla (NOTFOUND). 2) BFWS (novel, land, h_add/ff) con 15 landmarks y 25 aristas, encuentra el plan | Una única búsqueda greedy best-first lazy. Termina en la primera solución. |
+| Coste del plan       | 24                                                                                                            | 24                                                                         |
+| Nodos generados      | 729 (1-BFWS) + 851 (BFWS) = 1.580                                                                             | 1.054                                                                      |
+| Nodos expandidos     | 602 (1-BFWS) + 158 (BFWS) = 760                                                                               | 177 (346 evaluados, 168 dead ends)                                         |
+| Tiempo de búsqueda   | 0,0027 s + 0,0050 s = 0,0077 s                                                                                | 0,0026 s                                                                   |
