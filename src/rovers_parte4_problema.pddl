@@ -30,11 +30,6 @@
     (at_rock_sample waypoint2)
     (at_soil_sample waypoint3)
     (at_rock_sample waypoint3)
-    (location_suitable_for_lander waypoint0) ; configuramos los waypoints adecuados para el lander
-    (location_suitable_for_lander waypoint1)
-    (location_suitable_for_lander waypoint3)
-    (at_lander general waypoint2) ; WARNING el lander esta en un waypoint que no es apto para operar
-
     (channel_free general)
     (at rover0 waypoint1)
     (available rover0)
@@ -79,8 +74,17 @@
     (visible_from objective1 waypoint0)
     (visible_from objective1 waypoint1)
     (visible_from objective1 waypoint2)
-    (different_rovers rover0 rover1) ; hacemos que los dos rovers sean diferentes
-    (different_rovers rover1 rover0)
+    ;; ---------------------------------------------------
+    ;; Configuracion especifica para validacion de Parte 4
+    ;; ---------------------------------------------------
+    ; hacemos que los dos rovers sean diferentes
+    (different_rovers rover0 rover1) ; comentar esta linea para validacion 1 del anexo X
+    (different_rovers rover1 rover0) ; comentar esta linea para validacion 1 del anexo X
+    (location_suitable_for_lander waypoint0) ; configuramos los waypoints adecuados para el lander
+    (location_suitable_for_lander waypoint1)
+    ; (location_suitable_for_lander waypoint2) ; descomentar esta linea para validacion 2 del anexo X
+    (location_suitable_for_lander waypoint3)
+    (at_lander general waypoint2) ; WARNING el lander esta en un waypoint que no es apto para operar
   )
 
   (:goal
